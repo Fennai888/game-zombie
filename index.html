@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Zombie Blocks</title>
+<style>
+  :root { --bg1:#0f1a12; --bg2:#1d2b1f; --accent:#7ddc5a; --text:#f2f7f0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { margin:0; height:100%; overflow:hidden; background:var(--bg1); color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #lobby { position:fixed; inset:0; display:flex; align-items:center; justify-content:space-around;
+    padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+    background: radial-gradient(ellipse at 30% 40%, var(--bg2), var(--bg1) 70%); }
+  .title { text-align:left; }
+  .title h1 { margin:0; font-size: clamp(36px, 9vh, 72px); letter-spacing:2px; line-height:1;
+    text-shadow: 0 4px 0 #2c5a1c, 0 0 24px rgba(125,220,90,.35); }
+  .title p { margin:10px 0 0; opacity:.7; font-size: clamp(14px, 3.4vh, 20px); }
+  .menu { display:flex; flex-direction:column; gap: clamp(10px, 3vh, 18px); width: min(320px, 38vw); }
+  button { font: inherit; font-size: clamp(18px, 4.6vh, 26px); font-weight:700; color:var(--text);
+    padding: clamp(10px, 2.8vh, 18px) 20px; border:3px solid #000; border-radius:6px;
+    background: #3a4a3c; box-shadow: 0 5px 0 #000; cursor:pointer; transition: transform .06s, box-shadow .06s; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+  button.primary { background: var(--accent); color:#10240a; }
+  button.danger { background:#7a2b2b; }
+  #settings, #game { position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+    background: rgba(8,14,10,.96); padding: 16px; }
+  .panel { width:min(520px, 90vw); display:flex; flex-direction:column; gap:14px; }
+  .panel h2 { margin:0 0 4px; font-size: clamp(22px, 6vh, 34px); }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size: clamp(15px, 3.8vh, 20px); }
+  input[type=range] { width: 55%; accent-color: var(--accent); }
+  #rotate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; text-align:center;
+    background:#000; z-index:99; font-size:20px; padding:30px; }
+  @media (orientation: portrait) { #rotate { display:flex; } }
+</style>
+</head>
+<body>
+
+<div id="lobby">
+  <div class="title">
+    <h1>ZOMBIE<br>BLOCKS</h1>
+    <p>เอาชีวิตรอดจากซอมบี้</p>
+  </div>
+  <div class="menu">
+    <button class="primary" id="btnPlay">เล่น</button>
+    <button id="btnSettings">ตั้งค่า</button>
+    <button class="danger" id="btnExit">ออกเกม</button>
+  </div>
+</div>
+
+<div id="settings">
+  <div class="panel">
+    <h2>ตั้งค่า</h2>
+    <div class="row"><span>เสียงเอฟเฟกต์</span><input type="range" id="sfx" min="0" max="100" value="80"></div>
+    <div class="row"><span>เสียงเพลง</span><input type="range" id="music" min="0" max="100" value="60"></div>
+    <div class="row"><span>ความไวกล้อง</span><input type="range" id="sens" min="1" max="100" value="50"></div>
+    <button id="btnBack">กลับ</button>
+  </div>
+</div>
+
+<div id="game">
+  <div class="panel" style="text-align:center">
+    <h2>กำลังสร้างโลกเกม...</h2>
+    <p style="opacity:.7">ไฟล์ถัดไป: game.js</p>
+    <button id="btnLeave">กลับล็อบบี้</button>
+  </div>
+</div>
+
+<div id="rotate">📱↻<br><br>กรุณาหมุนจอเป็นแนวนอน</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const show = (id, on) => $(id).style.display = on ? 'flex' : 'none';
+
+  // โหลด/บันทึกการตั้งค่า
+  const defaults = { sfx:80, music:60, sens:50 };
+  let cfg = defaults;
+  try { cfg = Object.assign({}, defaults, JSON.parse(localStorage.getItem('zb_cfg') || '{}')); } catch(e) {}
+  ['sfx','music','sens'].forEach(k => {
+    $(k).value = cfg[k];
+    $(k).addEventListener('input', () => {
+      cfg[k] = +$(k).value;
+      try { localStorage.setItem('zb_cfg', JSON.stringify(cfg)); } catch(e) {}
+    });
+  });
+  window.GAME_CONFIG = cfg;
+
+  $('btnPlay').onclick = () => { show('game', true); };
+  $('btnLeave').onclick = () => { show('game', false); };
+  $('btnSettings').onclick = () => { show('settings', true); };
+  $('btnBack').onclick = () => { show('settings', false); };
+
+  // ออกเกม: ในแอป APK จะปิดแอปจริง / บนเว็บปิดแท็บไม่ได้
+  $('btnExit').onclick = () => {
+    if (window.Android && window.Android.exitApp) window.Android.exitApp();
+    else if (confirm('ออกจากเกม?')) { window.close(); location.href = 'about:blank'; }
+  };
+</script>
+</body>
+</html>
