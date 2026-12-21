@@ -22,6 +22,11 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Download Three.js (เก็บไว้ในแอป เล่นออฟไลน์ได้)
+        run: |
+          [ -f three.min.js ] || curl -fsSL -o three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+          ls -la three.min.js
+
       - name: Generate Android project
         run: |
           mkdir -p app/src/main/java/com/zombieblocks/game app/src/main/assets
