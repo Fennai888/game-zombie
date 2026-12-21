@@ -5,30 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Zombie Blocks</title>
 <style>
-  :root { --bg1:#0f1a12; --bg2:#1d2b1f; --accent:#7ddc5a; --text:#f2f7f0; }
+  :root {
+    --bg1:#07110b; --bg2:#14261a; --accent:#7ddc5a; --text:#f4f9f2;
+    --glass: rgba(255,255,255,.09);
+    --glass-border: rgba(255,255,255,.22);
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg1); color:var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* ---------- พื้นหลัง ---------- */
+  #bg { position:fixed; inset:0; overflow:hidden;
+    background: radial-gradient(ellipse at 30% 30%, var(--bg2), var(--bg1) 75%); }
+  .blob { position:absolute; border-radius:50%; filter: blur(50px); opacity:.55; animation: drift 14s ease-in-out infinite alternate; }
+  .b1 { width:42vmax; height:42vmax; left:-8vmax; top:-14vmax; background:#2fbf5f; }
+  .b2 { width:36vmax; height:36vmax; right:-6vmax; bottom:-16vmax; background:#1f9fb0; animation-delay:-5s; }
+  .b3 { width:26vmax; height:26vmax; left:38%; top:20%; background:#c43a3a; opacity:.35; animation-delay:-9s; }
+  @keyframes drift { to { transform: translate(6vmax, 4vmax) scale(1.12); } }
+  #city { position:absolute; left:0; right:0; bottom:0; height:46%; display:flex; align-items:flex-end; gap:0; }
+  #city i { display:block; flex:1; background: linear-gradient(#10261a, #0a1810); border-top:2px solid rgba(125,220,90,.25); }
+
+  /* ---------- ล็อบบี้ ---------- */
   #lobby { position:fixed; inset:0; display:flex; align-items:center; justify-content:space-around;
-    padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
-    background: radial-gradient(ellipse at 30% 40%, var(--bg2), var(--bg1) 70%); }
-  .title { text-align:left; }
+    padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom); }
   .title h1 { margin:0; font-size: clamp(36px, 9vh, 72px); letter-spacing:2px; line-height:1;
-    text-shadow: 0 4px 0 #2c5a1c, 0 0 24px rgba(125,220,90,.35); }
-  .title p { margin:10px 0 0; opacity:.7; font-size: clamp(14px, 3.4vh, 20px); }
-  .menu { display:flex; flex-direction:column; gap: clamp(10px, 3vh, 18px); width: min(320px, 38vw); }
-  button { font: inherit; font-size: clamp(18px, 4.6vh, 26px); font-weight:700; color:var(--text);
-    padding: clamp(10px, 2.8vh, 18px) 20px; border:3px solid #000; border-radius:6px;
-    background: #3a4a3c; box-shadow: 0 5px 0 #000; cursor:pointer; transition: transform .06s, box-shadow .06s; }
-  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
-  button.primary { background: var(--accent); color:#10240a; }
-  button.danger { background:#7a2b2b; }
-  #settings, #game { position:fixed; inset:0; display:none; align-items:center; justify-content:center;
-    background: rgba(8,14,10,.96); padding: 16px; }
-  .panel { width:min(520px, 90vw); display:flex; flex-direction:column; gap:14px; }
-  .panel h2 { margin:0 0 4px; font-size: clamp(22px, 6vh, 34px); }
+    text-shadow: 0 2px 0 rgba(0,0,0,.4), 0 0 28px rgba(125,220,90,.55); }
+  .title p { margin:10px 0 0; opacity:.8; font-size: clamp(14px, 3.4vh, 20px); }
+
+  /* การ์ดกระจก */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(255,255,255,.06);
+  }
+  .menu { display:flex; flex-direction:column; gap: clamp(10px, 2.6vh, 16px);
+    width: min(340px, 40vw); padding: clamp(14px, 3.4vh, 24px); }
+
+  button { font: inherit; font-size: clamp(17px, 4.4vh, 24px); font-weight:700; color:var(--text);
+    padding: clamp(10px, 2.6vh, 16px) 20px; border-radius:16px; cursor:pointer;
+    background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.25);
+    transition: transform .08s, background .15s; }
+  button:active { transform: scale(.96); background: rgba(255,255,255,.2); }
+
+  /* ---------- หน้าตั้งค่า / เกม (เบลอฉากหลัง) ---------- */
+  #settings, #game { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px;
+    background: rgba(5,12,8,.35);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .panel { width:min(540px, 90vw); display:flex; flex-direction:column; gap:16px; padding: clamp(16px, 4vh, 28px); }
+  .panel h2 { margin:0 0 2px; font-size: clamp(22px, 6vh, 34px); }
   .row { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size: clamp(15px, 3.8vh, 20px); }
-  input[type=range] { width: 55%; accent-color: var(--accent); }
+  input[type=range] { width:55%; accent-color: var(--accent); }
+
   #rotate { position:fixed; inset:0; display:none; align-items:center; justify-content:center; text-align:center;
     background:#000; z-index:99; font-size:20px; padding:30px; }
   @media (orientation: portrait) { #rotate { display:flex; } }
@@ -36,12 +67,19 @@
 </head>
 <body>
 
+<div id="bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div id="city"></div>
+</div>
+
 <div id="lobby">
   <div class="title">
     <h1>ZOMBIE<br>BLOCKS</h1>
     <p>เอาชีวิตรอดจากซอมบี้</p>
   </div>
-  <div class="menu">
+  <div class="menu glass">
     <button class="primary" id="btnPlay">เล่น</button>
     <button id="btnSettings">ตั้งค่า</button>
     <button class="danger" id="btnExit">ออกเกม</button>
@@ -49,7 +87,7 @@
 </div>
 
 <div id="settings">
-  <div class="panel">
+  <div class="panel glass">
     <h2>ตั้งค่า</h2>
     <div class="row"><span>เสียงเอฟเฟกต์</span><input type="range" id="sfx" min="0" max="100" value="80"></div>
     <div class="row"><span>เสียงเพลง</span><input type="range" id="music" min="0" max="100" value="60"></div>
@@ -59,9 +97,9 @@
 </div>
 
 <div id="game">
-  <div class="panel" style="text-align:center">
+  <div class="panel glass" style="text-align:center">
     <h2>กำลังสร้างโลกเกม...</h2>
-    <p style="opacity:.7">ไฟล์ถัดไป: game.js</p>
+    <p style="opacity:.75;margin:0">ไฟล์ถัดไป: game.js</p>
     <button id="btnLeave">กลับล็อบบี้</button>
   </div>
 </div>
@@ -71,6 +109,18 @@
 <script>
   const $ = id => document.getElementById(id);
   const show = (id, on) => $(id).style.display = on ? 'flex' : 'none';
+
+  // เงาตึกพื้นหลัง (สุ่มแบบคงที่ ไม่เปลี่ยนทุกครั้งที่เปิด)
+  (function(){
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const city = $('city');
+    for (let i = 0; i < 28; i++) {
+      const b = document.createElement('i');
+      b.style.height = (30 + rnd() * 70) + '%';
+      b.style.marginLeft = '2px';
+      city.appendChild(b);
+    }
+  })();
 
   // โหลด/บันทึกการตั้งค่า
   const defaults = { sfx:80, music:60, sens:50 };
@@ -85,10 +135,10 @@
   });
   window.GAME_CONFIG = cfg;
 
-  $('btnPlay').onclick = () => { show('game', true); };
-  $('btnLeave').onclick = () => { show('game', false); };
-  $('btnSettings').onclick = () => { show('settings', true); };
-  $('btnBack').onclick = () => { show('settings', false); };
+  $('btnPlay').onclick = () => show('game', true);
+  $('btnLeave').onclick = () => show('game', false);
+  $('btnSettings').onclick = () => show('settings', true);
+  $('btnBack').onclick = () => show('settings', false);
 
   // ออกเกม: ในแอป APK จะปิดแอปจริง / บนเว็บปิดแท็บไม่ได้
   $('btnExit').onclick = () => {
