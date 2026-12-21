@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,6 +25,9 @@ jobs:
       - name: Generate Android project
         run: |
           mkdir -p app/src/main/java/com/zombieblocks/game app/src/main/assets
+
+          # ---------- กุญแจเซ็นแอปคงที่ (ทำให้อัปเดตทับของเดิมได้) ----------
+          if [ -f keystore.b64 ]; then base64 -d keystore.b64 > debug.keystore; fi
 
           # ---------- ไฟล์เกม (ที่อยู่ในโฟลเดอร์หลักของ repo) -> assets ----------
           for f in *.html *.js *.css *.glb *.png *.jpg *.mp3 *.ogg *.wav *.json; do
@@ -59,15 +65,27 @@ jobs:
           plugins {
               id 'com.android.application'
           }
+          def ks = file('../debug.keystore')
+          def vc = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
           android {
               namespace 'com.zombieblocks.game'
               compileSdk 34
+              signingConfigs {
+                  debug {
+                      if (ks.exists()) {
+                          storeFile ks
+                          storePassword 'android'
+                          keyAlias 'androiddebugkey'
+                          keyPassword 'android'
+                      }
+                  }
+              }
               defaultConfig {
                   applicationId 'com.zombieblocks.game'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode vc
+                  versionName '1.0.' + vc
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -177,8 +195,12 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZombieBlocks-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ZombieBlocks.apk
+          gh release create "v${{ github.run_number }}" ZombieBlocks.apk \
+            --title "Zombie Blocks #${{ github.run_number }}" \
+            --notes "ดาวน์โหลด ZombieBlocks.apk แล้วกดติดตั้งทับได้เลย" \
+            --latest
